@@ -1,6 +1,8 @@
 import os
 from dotenv import load_dotenv, find_dotenv
 from langchain_openai import ChatOpenAI
+from langchain.prompts import ChatPromptTemplate
+from langchain.schema.output_parser import StrOutputParser
 
 load_dotenv(find_dotenv(), override=True)
 
@@ -15,4 +17,15 @@ simple_model = ChatOpenAI(
     base_url=full_url,
 )
 
-print(simple_model.invoke("write three poems in a json blob").content)
+# print(simple_model.invoke("write three poems in a json blob").content)
+
+prompt_template = ChatPromptTemplate.from_template(
+    "Tell me about different model for this company {company}"
+)
+
+chain=prompt_template|simple_model|StrOutputParser()
+
+response=chain.invoke({"company":"Google"})
+
+if __name__ == "__main__":
+    print(response)
