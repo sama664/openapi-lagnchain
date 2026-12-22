@@ -1,0 +1,6 @@
+langchain
+langchain-community
+openapi
+langchain.tools
+pydantic
+python-dotenv
