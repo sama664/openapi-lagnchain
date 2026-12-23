@@ -1,31 +1,28 @@
 import os
 from dotenv import load_dotenv, find_dotenv
 from langchain_openai import ChatOpenAI
-from langchain.prompts import ChatPromptTemplate
-from langchain.schema.output_parser import StrOutputParser
 
-load_dotenv(find_dotenv(), override=True)
 
-host = "generativelanguage" + ".googleapis.com"
-full_url = f"https://{host}/v1beta/openai/"
+class GeminiClient:
+    _model = None  # Class-level cache so .env and client are initialized once
 
-simple_model = ChatOpenAI(
-    temperature=0,
-    max_tokens=1000,
-    model="gemini-3.5-flash-lite",
-    api_key=os.environ["GEMINIAI_API_KEY"],
-    base_url=full_url,
-)
+    @classmethod
+    def get_gem_token(
+            cls,
+            model: str = "gemini-3.5-flash-lite",
+            temperature: float = 0,
+            max_tokens: int = 1000,
+    ) -> ChatOpenAI:
+        if cls._model is None:
+            load_dotenv(find_dotenv(), override=True)
+            host = "generativelanguage" + ".googleapis.com"
+            full_url = f"https://{host}/v1beta/openai/"
 
-# print(simple_model.invoke("write three poems in a json blob").content)
-
-prompt_template = ChatPromptTemplate.from_template(
-    "Tell me about different model for this company {company}"
-)
-
-chain=prompt_template|simple_model|StrOutputParser()
-
-response=chain.invoke({"company":"Google"})
-
-if __name__ == "__main__":
-    print(response)
+            cls._model = ChatOpenAI(
+                temperature=temperature,
+                max_tokens=max_tokens,
+                model=model,
+                api_key=os.environ["GEMINIAI_API_KEY"],
+                base_url=full_url,
+            )
+        return cls._model
