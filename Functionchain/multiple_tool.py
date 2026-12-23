@@ -1,5 +1,32 @@
-from temparature_tools import get_current_temperature
-from wikipedia import search_wikipedia
+from langchain_core.prompts import ChatPromptTemplate
 
+from temparature_tools import get_current_temperature
+from wiki_tools import search_wikipedia
+from gemini_api_call import GeminiClient
 
 tools = [get_current_temperature, search_wikipedia]
+
+response = tools[0].run({"latitude": 37.7749, "longitude": -122.4194})
+response_wiki = tools[1].run({"query": "langchain"})
+# Note: For single-argument tools, tools[1].run("Python programming language") also works
+
+
+print(response)
+print(response_wiki)
+
+model = GeminiClient.get_gem_token()
+
+model_with_tools = model.bind_tools(tools)
+
+prompt = "What is the current temperature in San Francisco and tell me about LangChain?"
+
+response = model_with_tools.invoke(prompt)
+
+prompt_template = ChatPromptTemplate.from_template(
+    "Telll me on below subject {subject}"
+)
+
+chain= prompt_template|model_with_tools
+
+response_chain=chain.invoke({"subject":"LangChain"})
+print(response_chain)

@@ -39,3 +39,4 @@ def get_current_temperature(latitude: float, longitude: float) -> dict:
 
     return f'The current temperature is {current_temperature}°C'
 
+print(get_current_temperature.name, get_current_temperature.description, get_current_temperature.args)

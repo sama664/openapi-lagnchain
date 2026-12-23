@@ -11,7 +11,7 @@ class GeminiClient:
             cls,
             model: str = "gemini-3.5-flash-lite",
             temperature: float = 0,
-            max_tokens: int = 1000,
+            max_tokens: int = 100,
     ) -> ChatOpenAI:
         if cls._model is None:
             load_dotenv(find_dotenv(), override=True)

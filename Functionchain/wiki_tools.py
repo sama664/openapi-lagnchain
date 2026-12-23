@@ -19,3 +19,6 @@ def search_wikipedia(query: str, self=None) -> str:
     if not summaries:
         return "No good Wikipedia Search Result was found"
     return "\n\n".join(summaries)
+
+
+print(search_wikipedia.name, search_wikipedia.description, search_wikipedia.args)
