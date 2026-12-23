@@ -11,11 +11,12 @@ response_wiki = tools[1].run({"query": "langchain"})
 # Note: For single-argument tools, tools[1].run("Python programming language") also works
 
 
-print(response)
-print(response_wiki)
+# print(response)
+# print(response_wiki)
 
 model = GeminiClient.get_gem_token()
-
+cri_response = model.invoke("Who scored 100 centuries in cricket?")
+print("this is without tools",cri_response)
 model_with_tools = model.bind_tools(tools)
 
 prompt = "What is the current temperature in San Francisco and tell me about LangChain?"
@@ -28,5 +29,5 @@ prompt_template = ChatPromptTemplate.from_template(
 
 chain= prompt_template|model_with_tools
 
-response_chain=chain.invoke({"subject":"LangChain"})
-print(response_chain)
+response_chain=chain.invoke({"subject":"who scored 100 centuries in cricket"})
+print("this is on dynamic tool",response_chain)
