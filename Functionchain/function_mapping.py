@@ -5,25 +5,22 @@ from langchain.prompts import ChatPromptTemplate
 from langchain.schema.output_parser import StrOutputParser
 from typing import List
 from pydantic import BaseModel, Field
+from gemini_api_call import GeminiClient
 
 
-def get_gem_token():
-    global host
-    load_dotenv(find_dotenv(), override=True)
-    host = "generativelanguage" + ".googleapis.com"
-    full_url = f"https://{host}/v1beta/openai/"
-    simple_model = ChatOpenAI(
-        temperature=0,
-        max_tokens=1000,
-        model="gemini-3.5-flash-lite",
-        api_key=os.environ["GEMINIAI_API_KEY"],
-        base_url=full_url,
-    )
 
+model = GeminiClient.get_gem_token()
 
-get_gem_token()
+template = ChatPromptTemplate.from_template(
+    # "Tell me about cost per model for this company {company}",
+    "tell me about weather for city {city}"
+)
+out_parser = StrOutputParser()
+chain= template| model | out_parser
 
-
+# print(chain.invoke({"company":"Google"}))
+# print(chain.invoke({"city":"Bangalore"}))
+# let's create a pydantic model for the input data
 class User:
     def __init__(self, name: str, age: int, email: str):
         self.name = name
@@ -39,6 +36,16 @@ class pUser(BaseModel):
     age: int
     email: str
 
-syam=pUser("syam",12,"ab.com")
+foo_p = pUser(name="Jane", age=32, email="jane@gmail.com")
 
-print(syam.name,syam.age,syam.email)
+print(foo_p.name,foo_p.age,foo_p.email)
+
+# lets create a pydantic model for the input data object
+class Class(BaseModel):
+    students: List[pUser]
+
+obj = Class(
+    students=[pUser(name="Jane", age=32, email="jane@gmail.com")]
+)
+
+print(obj.students[0].name, obj.students[0].age, obj.students[0].email)
