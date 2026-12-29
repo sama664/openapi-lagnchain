@@ -7,3 +7,8 @@ source .venv/bin/activate
 
 # 3. Install all dependencies from requirements.txt
 pip install -r requirements.txt# openapi-lagnchain
+
+#enable ui component for chat llm interaction
+pip install fastapi uvicorn
+#4. Run in ui for chat llm interaction
+uvicorn server:app --reload

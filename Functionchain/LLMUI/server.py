@@ -5,11 +5,13 @@ from pathlib import Path
 from dotenv import find_dotenv, load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_openai import ChatOpenAI
+from pydantic import BaseModel
+
+from math_tutor import router as tutor_router
 
 _ = load_dotenv(find_dotenv())
 
@@ -33,7 +35,8 @@ chain = prompt | client | StrOutputParser()
 # Keeps the last 5 message entries (change to 10 for 5 full user/assistant pairs)
 history = deque(maxlen=5)
 
-app = FastAPI()
+app = FastAPI(title="Gemini Chat + Math Tutor")
+app.include_router(tutor_router)
 
 
 class ChatRequest(BaseModel):
